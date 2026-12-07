@@ -1,0 +1,27 @@
+SPEED GARAGE PRO — INSTALLATION DU MODULE DE RÉSERVATION
+
+FICHIERS
+- SPEED_GARAGE_PRO_CORRIGE.html : page corrigée.
+- firebase-config.js.example : modèle de configuration Firebase à compléter.
+- firestore.rules : règles Firestore à publier dans Firebase.
+
+ÉTAPES
+1. Dans la console Firebase, créez ou ouvrez le projet utilisé par SPEED GARAGE PRO.
+2. Ajoutez une application Web et récupérez l'objet de configuration Firebase.
+3. Copiez firebase-config.js.example et renommez la copie firebase-config.js.
+4. Remplacez toutes les valeurs VOTRE_... par les valeurs exactes du projet Firebase.
+5. Dans Firebase Authentication > Sign-in method, activez le fournisseur Anonymous (Anonyme).
+6. Créez la base Cloud Firestore.
+7. Dans Firestore > Rules, publiez le contenu de firestore.rules.
+8. Hébergez les trois fichiers dans le même dossier : le HTML, firebase-config.js et les ressources du site (images, vidéos, etc.).
+9. Testez une réservation avec une date future, puis vérifiez dans Firestore les collections reservations et slots.
+
+FONCTIONNEMENT ET SÉCURITÉ
+- Les heures proposées sont de 08:00 à 16:00, du lundi au samedi, selon le fuseau Africa/Conakry (UTC).
+- Le créneau est réservé par une transaction Firestore : deux clients ne peuvent pas valider le même créneau simultanément.
+- La réservation est enregistrée avec le statut « en_attente » ; elle n'est pas une confirmation définitive du garage.
+- Les règles Firestore empêchent un navigateur client de modifier ou supprimer une réservation ou un créneau déjà créé.
+- Pour libérer un créneau ou modifier une réservation, utilisez un espace d'administration sécurisé (ou la console Firebase), pas le formulaire public.
+
+IMPORTANT
+Le fichier d'origine ne contenait pas firebase-config.js ni les identifiants du projet Firebase. Le HTML corrigé ne peut donc pas enregistrer de vraies réservations tant que ce fichier de configuration n'a pas été créé avec les valeurs de votre propre projet et que les étapes ci-dessus n'ont pas été effectuées.

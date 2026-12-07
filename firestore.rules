@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Les visiteurs connectés anonymement peuvent consulter les créneaux.
+    // Un créneau ne peut être créé qu'en même temps que sa réservation.
+    match /slots/{slotId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.occupied == true
+        && request.resource.data.date is string
+        && request.resource.data.time is string
+        && request.resource.data.reservationId is string
+        && getAfter(/databases/$(database)/documents/reservations/$(request.resource.data.reservationId)).data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/reservations/$(request.resource.data.reservationId)).data.slotId == slotId;
+      allow update, delete: if false;
+    }
+
+    // Chaque client ne peut créer et lire que ses propres réservations.
+    // getAfter vérifie que le créneau correspondant est créé dans la même transaction.
+    match /reservations/{reservationId} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.reservationId == reservationId
+        && request.resource.data.status == "en_attente"
+        && request.resource.data.slotId is string
+        && getAfter(/databases/$(database)/documents/slots/$(request.resource.data.slotId)).data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/slots/$(request.resource.data.slotId)).data.reservationId == reservationId;
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Tout autre document est privé par défaut.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
